@@ -1,0 +1,37 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Teacher {
+  id         String   @id @default(cuid())
+  name       String
+  field      String
+  experience Int
+  photo      String   @db.Text
+  bio        String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  reviews    Review[]
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  status       String   @default("pending")
+  sentiment    String   @default("neutral")
+  teacherId    String
+  teacherName  String
+  studentName  String
+  comment      String   @db.Text
+  metrics      Json
+  rating       Float
+  teacher      Teacher  @relation(fields: [teacherId], references: [id])
+}

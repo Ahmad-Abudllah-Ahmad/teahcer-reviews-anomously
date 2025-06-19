@@ -12,8 +12,9 @@ const server = http.createServer(app);
 // Setup Socket.io
 const io = new Server(server, {
   cors: {
-    origin: ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+    origin: ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002", "https://teacher-review-application.windsurf.build"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true
   }
 });
 
@@ -100,11 +101,24 @@ const updateTeacherNameInReviews = (teacherId, newName) => {
 };
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.use(cors({
+  origin: ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002", "https://teacher-review-application.windsurf.build"],
+  credentials: true
+}));
+app.use(express.json({ limit: '5mb' }));
+
+// Serve static files from the dist directory
 app.use(express.static(path.join(__dirname, 'dist')));
 
+// Serve data files directly
+app.use('/data', express.static(path.join(__dirname, 'data')));
+
 // API Routes
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+});
 
 // Teachers
 app.get('/api/teachers', (req, res) => {
@@ -455,11 +469,30 @@ server.removeAllListeners('error');
 const PORT = process.env.PORT || 5001; // Start at 5001 instead of 5000
 startServer(PORT);
 
-// Socket.io connection handling
+// Socket.io event handlers
 io.on('connection', (socket) => {
-  console.log('New client connected:', socket.id);
+  console.log('Client connected:', socket.id);
+  
+  // Send initial data to the client
+  const sendInitialData = () => {
+    try {
+      const teachers = getTeachers();
+      const reviews = getReviews();
+      
+      socket.emit('initial_data', { teachers, reviews });
+      console.log('Sent initial data to client:', socket.id);
+    } catch (error) {
+      console.error('Error sending initial data:', error);
+    }
+  };
+  
+  // Send initial data when client connects
+  sendInitialData();
+  
+  // Handle client requests for data refresh
+  socket.on('refresh_data', sendInitialData);
   
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
-}); 
+});

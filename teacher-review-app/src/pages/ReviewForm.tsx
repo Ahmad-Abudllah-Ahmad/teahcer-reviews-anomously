@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import StarRatingInput from '../components/StarRatingInput';
-import { api, socket, Teacher as TeacherType, ReviewMetrics } from '../services/api';
+import { api, socket, reviewApi, Teacher as TeacherType, ReviewMetrics } from '../services/api';
 
 interface Teacher extends TeacherType {}
 
@@ -139,6 +139,8 @@ const ReviewForm = () => {
     setSubmissionError(null);
     
     try {
+      console.log('Submitting review for teacher:', teacher.name);
+      
       // Calculate overall rating
       const rating = calculateOverallRating(formData.metrics);
       
@@ -149,38 +151,23 @@ const ReviewForm = () => {
         studentName: 'Anonymous Student',
         comment: formData.comment,
         metrics: formData.metrics,
-        rating
+        rating: parseFloat(rating.toFixed(1))
       };
       
-      // Submit to API
-      await api.post('/reviews', reviewData);
-      
-      // Handle offline mode by storing in localStorage
-      if (connectionStatus === 'disconnected') {
-        try {
-          const localReviews = localStorage.getItem('teacherReviewApp_reviews') || '[]';
-          const reviews = JSON.parse(localReviews);
-          reviews.push({
-            ...reviewData,
-            id: Date.now().toString(),
-            createdAt: new Date().toISOString(),
-            status: 'pending',
-            sentiment: 'neutral'
-          });
-          localStorage.setItem('teacherReviewApp_reviews', JSON.stringify(reviews));
-        } catch (e) {
-          console.error('Error saving review to local storage:', e);
-        }
-      }
+      // Submit to API using reviewApi.create
+      const response = await reviewApi.create(reviewData);
+      console.log('Review submitted successfully:', response.data);
       
       // Display success message and redirect after a delay
-      setSuccessMessage("Your review has been submitted for moderation and will be visible once approved!");
+      setSuccessMessage("Your review has been submitted successfully!");
       setTimeout(() => {
         navigate(`/teacher/${id}`);
       }, 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error submitting review:', error);
-      setSubmissionError("Failed to submit review. Please try again later.");
+      // Provide a more specific error message if available
+      const errorMessage = error.message || "Failed to submit review. Please try again later.";
+      setSubmissionError(errorMessage);
       setIsSubmitting(false);
     }
   };

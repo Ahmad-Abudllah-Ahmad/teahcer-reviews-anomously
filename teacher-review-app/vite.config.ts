@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/working-teacher-revies/', // Base path for GitHub Pages
+  base: '/',  // Use root path for Netlify deployment
   server: {
     port: 3000,
   },

@@ -1,0 +1,27 @@
+{
+  "name": "teacher-review-app",
+  "version": "1.0.0",
+  "description": "Teacher review application with Prisma migration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate": "ts-node migrate.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.9.0",
+    "@prisma/extension-accelerate": "^0.6.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  },
+  "devDependencies": {
+    "@prisma/ppg-tunnel": "^0.2.0",
+    "@types/node": "^20.10.5",
+    "prisma": "^5.9.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

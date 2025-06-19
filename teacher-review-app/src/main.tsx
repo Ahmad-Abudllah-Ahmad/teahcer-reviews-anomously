@@ -4,9 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 
-// Check if we're in GitHub Pages environment
-const isGitHubPages = window.location.hostname.includes('github.io');
-const basename = isGitHubPages ? '/working-teacher-revies' : '/';
+// Always use root path for Netlify deployment
+const basename = '/';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
