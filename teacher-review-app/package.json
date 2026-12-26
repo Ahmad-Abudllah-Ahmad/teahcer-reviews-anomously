@@ -9,7 +9,7 @@
     "build": "node initiate && tsc && vite build && node copy-data.js",
     "preview": "vite preview",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "init-db": "node initiateiate-db.js",
+    "init-db": "node initiateiateiate-db.js",
     "server": "node server.js",
     "server:dev": "nodemon server.js",
     "start": "node initiate && concurrently \"npm run dev\" \"npm run server\"",
