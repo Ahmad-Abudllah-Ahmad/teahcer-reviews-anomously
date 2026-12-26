@@ -4,7 +4,7 @@
   "description": "Teacher review application with Prisma migration",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node initiate && node server.js",
     "migrate": "ts-node migrate.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
